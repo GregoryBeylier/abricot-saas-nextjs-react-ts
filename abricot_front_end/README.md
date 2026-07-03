@@ -12,7 +12,7 @@ Application web de gestion de projets et de tâches avec collaboration en équip
 | État & Formulaires | TanStack Query, React Hook Form, Zod                      |
 | UI & Utilitaires   | Lucide React, date-fns, js-cookie, @dnd-kit/core          |
 | Backend            | Node.js, Express, Prisma, PostgreSQL, JWT                 |
-| IA                 | Google Gemini API (gemini-2.5-flash-lite)                 |
+| IA                 | Mistral API                 |
 
 ---
 
@@ -20,7 +20,7 @@ Application web de gestion de projets et de tâches avec collaboration en équip
 
 - Node.js 18+
 - PostgreSQL
-- Un compte [Google AI Studio](https://aistudio.google.com) pour la clé Gemini
+- Un compte [Mistral Studio ](https://console.mistral.ai) pour la clé Mistral
 
 ---
 
@@ -104,7 +104,7 @@ Ouvrir [http://localhost:3000](http://localhost:3000)
 Dans `abricot_front_end/.env.local` :
 
 ```env
-GEMINI_API_KEY=AIza...
+MISTRAL_API_KEY=AIza...
 ```
 
 ### Comment ça fonctionne
@@ -178,10 +178,9 @@ Pour changer de modèle IA, modifier cette ligne dans `route.ts` :
 ### Rôles
 
 | Rôle        | Droits                                               |
-| ----------- | ---------------------------------------------------- |
-| OWNER       | Tous les droits, peut supprimer le projet            |
-| ADMIN       | Peut modifier les tâches et gérer les membres        |
-| CONTRIBUTOR | Peut commenter et supprimer ses propres commentaires |
+| ----------- | ---------------------------------------------------- |            
+| ADMIN       | Peut créer/modifier les tâches et gérer les membres, gêré les commentaires        |
+| CONTRIBUTOR | Peut commenter et supprimer ses propres commentaires modifier les tâche           |
 
 ---
 
@@ -220,7 +219,7 @@ lib/
 
 | Variable         | Fichier                        | Description                                |
 | ---------------- | ------------------------------ | ------------------------------------------ |
-| `GEMINI_API_KEY` | `abricot_front_end/.env.local` | Clé API Google Gemini (serveur uniquement) |
+| `MISTRAL_API_KEY`| `abricot_front_end/.env.local` | Clé API Mistral (serveur uniquement)       |
 | `DATABASE_URL`   | `abricot_back_end/.env`        | URL de connexion PostgreSQL                |
 | `JWT_SECRET`     | `abricot_back_end/.env`        | Secret pour signer les tokens JWT          |
 | `PORT`           | `abricot_back_end/.env`        | Port du serveur backend (défaut : 8000)    |
