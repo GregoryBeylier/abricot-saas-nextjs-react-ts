@@ -40,7 +40,7 @@ export default function ModalCreateTask({ project }: { project: Projects }) {
 
   const { mutate: mutateCreateProject } = useMutation({
     mutationFn: (data: Input) => fetchCreateTask(project.id, data),
-    // onSuccess est appelé lorsque la modification echoue
+    // onSuccess est appelé lorsque la requête aboutit (succès OU échec métier — on vérifie data.success)
     onSuccess: (data) => {
       if (data.success === false) {
         setErreur(data.message)
@@ -59,6 +59,7 @@ export default function ModalCreateTask({ project }: { project: Projects }) {
     queryFn: fetchProfile,
   })
 
+  // Pré-assigne automatiquement l'utilisateur connecté à la nouvelle tâche
   useEffect(() => {
     if (!data?.data?.user?.id) return
     const userId = data.data.user.id
@@ -95,6 +96,7 @@ export default function ModalCreateTask({ project }: { project: Projects }) {
   const onSubmit = (data: Input) => {
     mutateCreateProject(data)
   }
+
   return (
     <>
       <h1 className="font-semibold text-xl mb-8">Créer une tâche</h1>

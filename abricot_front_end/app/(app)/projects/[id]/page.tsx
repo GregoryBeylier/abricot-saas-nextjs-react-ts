@@ -70,6 +70,7 @@ export default function ProjectPage({
   ]
 
   const queryClient = useQueryClient()
+  // Supprime le projet et redirige vers la liste des projets
   const { mutate: deleteProject } = useMutation({
     mutationFn: () => fetchDeleteProject(id),
     onSuccess: () => {
@@ -78,6 +79,7 @@ export default function ProjectPage({
     },
   })
 
+  // Filtre les tâches par recherche (titre + description) et par statut sélectionné
   const tasksFiltrees = tasks?.filter((task) => {
     const q = search.toLowerCase()
     const matchSearch =
@@ -86,7 +88,10 @@ export default function ProjectPage({
     const matchStatus = statusFiltre === null || task.status === statusFiltre
     return matchSearch && matchStatus
   })
+
+  // Tant que la requête n'a pas abouti, on n'affiche rien (évite un flash "Accès refusé")
   if (!isSuccess) return null
+  // Redirige vers un message d'accès refusé si l'utilisateur n'est pas membre du projet
   if (isSuccess && !project)
     return (
       <div className="flex items-center justify-center h-screen flex-col gap-4">

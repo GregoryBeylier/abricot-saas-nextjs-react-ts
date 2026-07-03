@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { fetchLogin } from '@/lib/api'
 import { Eye, EyeOff } from 'lucide-react'
 
+// Schéma de validation Zod du formulaire de connexion
 const schema = z.object({
   email: z.string().min(1, 'Email requis').email('Adresse email invalide'),
   password: z.string().min(1, 'Le mot de passe est requis'),

@@ -21,6 +21,7 @@ export default function RootLayout({
     <html lang="fr" className={cn('font-sans', geist.variable)}>
       <body className="min-h-full flex flex-col w-full max-w-full overflow-x-hidden">
         <QueryProvider>
+          {/* Remet le scroll en haut de page à chaque changement de route */}
           <ScrollReset />
           {children}
         </QueryProvider>

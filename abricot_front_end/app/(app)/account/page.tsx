@@ -15,6 +15,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
 import { Eye, EyeOff } from 'lucide-react'
 
+// Schéma de validation Zod du formulaire "Mon compte" (infos perso + changement de mot de passe)
 const schema = z.object({
   firstName: z.string().optional(),
   lastName: z.string().optional(),
@@ -30,6 +31,7 @@ const schema = z.object({
     .optional()
     .or(z.literal('')),
 }).refine(
+  // Validation croisée : prénom et nom doivent être remplis ensemble ou vides ensemble
   (data) => {
     const hasFirst = !!data.firstName?.trim()
     const hasLast = !!data.lastName?.trim()
@@ -52,17 +54,20 @@ export default function Account() {
   const [erreur, setErreur] = useState('')
   const [succes, setSucces] = useState('')
 
+  // Masque automatiquement le message d'erreur après 4 secondes
   useEffect(() => {
     if (!erreur) return
     const timer = setTimeout(() => setErreur(''), 4000)
     return () => clearTimeout(timer)
   }, [erreur])
 
+  // Masque automatiquement le message de succès après 4 secondes
   useEffect(() => {
     if (!succes) return
     const timer = setTimeout(() => setSucces(''), 4000)
     return () => clearTimeout(timer)
   }, [succes])
+
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
   const [showNewPassword, setShowNewPassword] = useState(false)
   const queryClient = useQueryClient()
@@ -110,6 +115,7 @@ export default function Account() {
     onError: () => setErreur('Une erreur est survenue, veuillez réessayer'),
   })
 
+  // Envoie toujours la mise à jour du profil, et en plus le changement de mot de passe si les deux champs sont remplis
   const onSubmit = (data: Input) => {
     mutateProfile({
       name: [data.firstName, data.lastName].filter(Boolean).join(' '),
@@ -123,6 +129,7 @@ export default function Account() {
     }
   }
 
+  // Pré-remplit le formulaire avec les données utilisateur dès qu'elles arrivent
   useEffect(() => {
     if (user) {
       const [firstName, ...rest] = user.name?.split(' ') ?? []

@@ -34,13 +34,9 @@ export default function Header() {
       <div className="flex items-center gap-4">
         {/* Logo — s'adapte (mobile -> desktop) via les classes responsive */}
         <Link href="/dashboard">
-          <Image
-            src={logo}
-            alt="Abricot"
-            width={147}
-            height={18}
-            className="w-[90px] sm:w-[147px]"
-          />
+          <div className="relative w-[90px] sm:w-[147px] aspect-[147/18]">
+            <Image src={logo} alt="Abricot" fill className="object-contain" />
+          </div>
         </Link>
       </div>
 

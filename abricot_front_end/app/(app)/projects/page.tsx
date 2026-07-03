@@ -17,6 +17,7 @@ export default function ProjectsPage() {
 
   // Récupère les projets depuis la réponse de l'API
   const projects = data?.data?.projects ?? []
+
   return (
     <div className="min-h-screen px-4 lg:px-[112px] pt-[40px] pb-[50px]">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">

@@ -225,7 +225,7 @@ export function fetchProjectTasks(
   return apiRequest<ProjectTasksResponse>(`/projects/${projectId}/tasks`)
 }
 
-// ─── CreateProject  ──────────────────────────────────────────────────────────────────
+// ─── Création de projet ───────────────────────────────────────────────────
 
 export interface CreateProjectBody {
   name: string
@@ -268,7 +268,7 @@ export function fetchCreateProject(
   })
 }
 
-// ─── Modification du projets  ──────────────────────────────────────────────────────────────────
+// ─── Modification de projet ───────────────────────────────────────────────
 
 export interface UpdateProjectBody {
   name?: string
@@ -300,7 +300,7 @@ export interface UpdateProjectBodyResponse {
   }
 }
 
-// met à jour le titre et la description
+// Met à jour le titre et la description d'un projet — PUT /projects/{id}
 export function fetchUpdateProject(
   projectId: string,
   data: UpdateProjectBody
@@ -311,7 +311,7 @@ export function fetchUpdateProject(
   })
 }
 
-//supprime le projets complet
+// Supprime définitivement un projet — DELETE /projects/{id}
 export async function fetchDeleteProject(
   projectId: string
 ): Promise<{ success: boolean; message: string }> {
@@ -330,7 +330,7 @@ export interface AddContributorResponse {
   message: string
 }
 
-//pour ajouter dans un projet existant
+// Ajoute un contributeur à un projet existant — POST /projects/{id}/contributors
 export function fetchAddContributor(
   projectId: string,
   data: AddContributorBody
@@ -344,7 +344,7 @@ export function fetchAddContributor(
   )
 }
 
-//pour supprimer dans un projet existant
+// Retire un contributeur d'un projet existant — DELETE /projects/{id}/contributors/{userId}
 export function fetchRemoveContributor(
   projectId: string,
   userId: string
@@ -354,7 +354,7 @@ export function fetchRemoveContributor(
   })
 }
 
-// ─── Recherche un utlisateur  ──────────────────────────────────────────────────────────────────
+// ─── Recherche d'utilisateurs ─────────────────────────────────────────────
 
 export interface SearchUserProject {
   id: string
@@ -370,14 +370,14 @@ export interface SearchUserProjectResponse {
   }
 }
 
-// pour la création du projet
+// Recherche des utilisateurs à ajouter comme contributeurs — GET /users/search
 export function fetchSearchUsersProject(
   query: string
 ): Promise<SearchUserProjectResponse> {
   return apiRequest<SearchUserProjectResponse>(`/users/search?query=${query}`)
 }
 
-// ─── créer un tâche ───────────────────────────────────────────────────────────
+// ─── Création d'une tâche ─────────────────────────────────────────────────
 
 export interface AddTaskBody {
   title: string
@@ -391,6 +391,7 @@ export interface AddTaskBodyResponse {
   message: string
 }
 
+// Crée une nouvelle tâche dans un projet — POST /projects/{id}/tasks
 export function fetchCreateTask(
   projectId: string,
   data: AddTaskBody
@@ -400,6 +401,8 @@ export function fetchCreateTask(
     body: data,
   })
 }
+
+// ─── Modification d'une tâche ─────────────────────────────────────────────
 
 export interface UpdateTaskBody {
   title?: string
@@ -414,6 +417,7 @@ export interface UpdateTaskBodyResponse {
   message: string
 }
 
+// Met à jour une tâche (titre, description, statut, échéance, assignés) — PUT /projects/{id}/tasks/{taskId}
 export function fetchUpdateTask(
   projectId: string,
   taskId: string,
@@ -453,7 +457,9 @@ export function fetchCreateComment(
   })
 }
 
-//pour supprimer dans une tâche existant
+// ─── Suppression d'une tâche ──────────────────────────────────────────────
+
+// Supprime définitivement une tâche — DELETE /projects/{id}/tasks/{taskId}
 export function fetchRemoveTask(
   projectId: string,
   taskId: string

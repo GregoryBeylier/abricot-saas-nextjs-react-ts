@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { fetchRegister } from '@/lib/api'
 import { Eye, EyeOff } from 'lucide-react'
 
+// Schéma de validation Zod du formulaire d'inscription
 const schema = z.object({
   email: z.email('Adresse email incorecte'),
   password: z
@@ -47,6 +48,7 @@ export default function Register() {
 
   const password = watch('password') ?? ''
 
+  // Règles de complexité affichées en direct sous le champ mot de passe
   const passwordRules = [
     { label: '8 caractères minimum', valid: password.length >= 8 },
     { label: 'Une lettre majuscule', valid: /[A-Z]/.test(password) },
@@ -135,17 +137,19 @@ export default function Register() {
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
-          {(passwordFocused || password.length > 0) && <ul className="flex flex-col gap-1 mt-1">
-            {passwordRules.map((rule) => (
-              <li
-                key={rule.label}
-                className={`text-xs flex items-center gap-2 ${rule.valid ? 'text-green-700' : 'text-gray-500'}`}
-              >
-                <span>{rule.valid ? '✓' : '✗'}</span>
-                {rule.label}
-              </li>
-            ))}
-          </ul>}
+          {(passwordFocused || password.length > 0) && (
+            <ul className="flex flex-col gap-1 mt-1">
+              {passwordRules.map((rule) => (
+                <li
+                  key={rule.label}
+                  className={`text-xs flex items-center gap-2 ${rule.valid ? 'text-green-700' : 'text-gray-500'}`}
+                >
+                  <span>{rule.valid ? '✓' : '✗'}</span>
+                  {rule.label}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <Button className="w-3/4 mx-auto h-14 rounded-lg" type="submit">

@@ -91,21 +91,23 @@ export default function ModalEditProject({ project }: { project: Projects }) {
     enabled: dropdownOpen,
   })
 
+  // Résultats de recherche, en excluant l'utilisateur connecté et ceux déjà sélectionnés
   const searchResults = (data?.data?.users ?? []).filter(
-    (u) =>
-      u.id !== currentUserId &&
-      !selectedUsers.find((s) => s.id === u.id)
+    (u) => u.id !== currentUserId && !selectedUsers.find((s) => s.id === u.id)
   )
 
   const onSubmit = async (data: Input) => {
+    // Compare la sélection actuelle aux membres initiaux du projet
     const initialIds = project.members.map((m) => m.user.id)
     const selectedIds = selectedUsers.map((u) => u.id)
 
+    // Diff : utilisateurs ajoutés / retirés depuis l'ouverture de la modale
     const toAdd = selectedUsers.filter((u) => !initialIds.includes(u.id))
     const toRemove = project.members.filter(
       (m) => !selectedIds.includes(m.user.id)
     )
 
+    // Envoie la mise à jour du projet et les diffs de contributeurs en parallèle
     await Promise.all([
       mutateUpdateProject(data),
       ...toAdd.map((u) =>
@@ -117,6 +119,7 @@ export default function ModalEditProject({ project }: { project: Projects }) {
     setOpenModal(false)
     queryClient.invalidateQueries({ queryKey: ['projects'] })
   }
+
   return (
     <>
       <h1 className="font-semibold text-xl mb-8">Modifier un projet</h1>
@@ -173,53 +176,66 @@ export default function ModalEditProject({ project }: { project: Projects }) {
                 className="absolute z-10 w-full bg-white border rounded-lg shadow-lg top-full max-h-48 overflow-y-auto"
               >
                 {searchResults.length === 0 ? (
-                  <p role="status" className="text-sm text-gray-500 px-3 py-2">Aucun résultat</p>
-                ) : searchResults.map((user) => (
-                  <div
-                    key={user.id}
-                    role="option"
-                    aria-selected={false}
-                    tabIndex={0}
-                    className="flex items-center gap-3 py-2 px-3 cursor-pointer hover:bg-gray-50"
-                    onBlur={(e) => {
-                      const related = e.relatedTarget as HTMLElement | null
-                      if (related?.getAttribute('role') !== 'option') setDropdownOpen(false)
-                    }}
-                    onMouseDown={() => {
-                      const newSelected = [...selectedUsers, user]
-                      setSelectedUsers(newSelected)
-                      setValue('contributors', newSelected.map((u) => u.email))
-                      setQuery('')
-                      setErreur('')
-                      setDropdownOpen(false)
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
+                  <p role="status" className="text-sm text-gray-500 px-3 py-2">
+                    Aucun résultat
+                  </p>
+                ) : (
+                  searchResults.map((user) => (
+                    <div
+                      key={user.id}
+                      role="option"
+                      aria-selected={false}
+                      tabIndex={0}
+                      className="flex items-center gap-3 py-2 px-3 cursor-pointer hover:bg-gray-50"
+                      onBlur={(e) => {
+                        const related = e.relatedTarget as HTMLElement | null
+                        if (related?.getAttribute('role') !== 'option')
+                          setDropdownOpen(false)
+                      }}
+                      onMouseDown={() => {
                         const newSelected = [...selectedUsers, user]
                         setSelectedUsers(newSelected)
-                        setValue('contributors', newSelected.map((u) => u.email))
+                        setValue(
+                          'contributors',
+                          newSelected.map((u) => u.email)
+                        )
                         setQuery('')
                         setErreur('')
                         setDropdownOpen(false)
-                      }
-                    }}
-                  >
-                    <div className="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-medium uppercase flex-shrink-0">
-                      {getInitiales(user.name ?? user.email)}
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          const newSelected = [...selectedUsers, user]
+                          setSelectedUsers(newSelected)
+                          setValue(
+                            'contributors',
+                            newSelected.map((u) => u.email)
+                          )
+                          setQuery('')
+                          setErreur('')
+                          setDropdownOpen(false)
+                        }
+                      }}
+                    >
+                      <div className="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-medium uppercase flex-shrink-0">
+                        {getInitiales(user.name ?? user.email)}
+                      </div>
+                      <span className="text-sm">{user.name ?? user.email}</span>
                     </div>
-                    <span className="text-sm">{user.name ?? user.email}</span>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             )}
-
           </div>
           {erreur && <p className="text-red-600 text-sm">{erreur}</p>}
           {selectedUsers.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {selectedUsers.map((user) => (
-                <div key={user.id} className="flex items-center gap-2 bg-gray-100 rounded-full pl-1 pr-3 py-1">
+                <div
+                  key={user.id}
+                  className="flex items-center gap-2 bg-gray-100 rounded-full pl-1 pr-3 py-1"
+                >
                   <div className="w-6 h-6 rounded-full bg-[#D3590B]/10 flex items-center justify-center text-xs font-medium uppercase shrink-0">
                     {getInitiales(user.name ?? user.email)}
                   </div>
@@ -230,9 +246,14 @@ export default function ModalEditProject({ project }: { project: Projects }) {
                     type="button"
                     aria-label={`Retirer ${user.name ?? user.email}`}
                     onClick={() => {
-                      const newSelected = selectedUsers.filter((u) => u.id !== user.id)
+                      const newSelected = selectedUsers.filter(
+                        (u) => u.id !== user.id
+                      )
                       setSelectedUsers(newSelected)
-                      setValue('contributors', newSelected.map((u) => u.email))
+                      setValue(
+                        'contributors',
+                        newSelected.map((u) => u.email)
+                      )
                     }}
                     className="text-gray-600 hover:text-gray-900 text-xs ml-1"
                   >
@@ -253,7 +274,7 @@ export default function ModalEditProject({ project }: { project: Projects }) {
               : 'bg-gray-200 text-gray-600 cursor-not-allowed'
           }`}
         >
-          Ajouter un projet
+          Modifier le projet
         </Button>
       </form>
     </>

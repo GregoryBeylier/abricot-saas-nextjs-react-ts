@@ -53,8 +53,8 @@ export default function ModalViewTask({
     (p) => p.id === task.projectId
   )
   const userRole = currentProject?.userRole
-  const canEdit =
-    userRole === 'ADMIN' || currentProject?.owner?.id === currentUser?.id
+  // Modération des commentaires réservée à l'admin du projet (l'auteur peut toujours supprimer le sien)
+  const canEditComment = userRole === 'ADMIN'
 
   const { mutate: deleteComment } = useMutation({
     mutationFn: (commentId: string) =>
@@ -81,15 +81,16 @@ export default function ModalViewTask({
 
   return (
     <>
-      <div className="flex flex-col px-2 pb-6 pt-6 sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 pr-9">
+      <div className="flex flex-col px-2 pb-6 pt-6 sm:px-8 min-w-0">
+        <div className="flex flex-nowrap items-center justify-between gap-3 pr-9">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 leading-tight break-words min-w-0">
               {task.title}
             </h1>
             <StatusBadge status={task.status} />
           </div>
-          {canEdit && currentProject && (
+          {/* Ouvre la modale d'édition — accessible à tout membre du projet */}
+          {currentProject && (
             <button
               onClick={() =>
                 setContentModal(
@@ -104,7 +105,7 @@ export default function ModalViewTask({
                   />
                 )
               }
-              className="text-sm px-4 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 text-zinc-600 transition-colors"
+              className="flex-shrink-0 text-sm px-4 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 text-zinc-600 transition-colors"
             >
               Modifier
             </button>
@@ -220,7 +221,7 @@ export default function ModalViewTask({
                         </p>
                       </div>
                       {(comment.author.email === currentUser?.email ||
-                        canEdit) && (
+                        canEditComment) && (
                         <div className="relative flex-shrink-0">
                           <button
                             onClick={() =>

@@ -13,6 +13,7 @@ export default function ModalIAPrompt({ project }: { project: Projects }) {
 
   const { setContentModal } = useModal()
 
+  // Envoie le prompt à l'API interne (Gemini) et passe à la modale de sélection des tâches générées
   const handleGenerate = async () => {
     if (!prompt.trim()) return
     setLoading(true)

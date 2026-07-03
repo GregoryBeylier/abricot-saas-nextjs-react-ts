@@ -14,6 +14,8 @@ interface TaskCardProps {
   projectName?: string
 }
 
+// Carte de tâche réutilisable — deux variantes d'affichage :
+// 'flex-col' pour le kanban (carte verticale compacte), défaut pour la vue liste (ligne horizontale)
 export default function TaskCard({
   task,
   variant_style,
@@ -21,6 +23,7 @@ export default function TaskCard({
 }: TaskCardProps) {
   const { setOpenModal, setContentModal } = useModal()
 
+  // Ouvre la modale de détail de la tâche
   const handleVoir = () => {
     setContentModal(<ModalViewTask task={task} projectName={projectName} />)
     setOpenModal(true)

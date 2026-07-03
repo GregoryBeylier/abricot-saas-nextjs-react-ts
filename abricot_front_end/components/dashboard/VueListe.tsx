@@ -1,12 +1,14 @@
 'use client'
-import { fetchAssignedTasks } from '@/lib/api'
-import { fetchProjectsWithTasks } from '@/lib/api'
-import { ProjectsWithTasksResponse } from '@/lib/api'
+import {
+  fetchAssignedTasks,
+  fetchProjectsWithTasks,
+  type ProjectsWithTasksResponse,
+  type AssignedTasksResponse,
+} from '@/lib/api'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Search } from 'lucide-react'
-import type { AssignedTasksResponse } from '@/lib/api'
 import TaskCard from '@/components/dashboard/TaskCard'
 
 export default function VueListe() {

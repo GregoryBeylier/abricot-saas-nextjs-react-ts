@@ -16,6 +16,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
     queryFn: fetchProfile,
   })
 
+  // Pourcentage de tâches terminées (0 si le projet n'a aucune tâche, pour éviter une division par zéro)
   const total = project._count?.tasks ?? 0
   const completed = project.completedTasks ?? 0
   const progression = total > 0 ? Math.round((completed / total) * 100) : 0

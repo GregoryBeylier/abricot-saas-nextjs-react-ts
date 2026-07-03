@@ -6,13 +6,13 @@ Application web de gestion de projets et de tâches avec collaboration en équip
 
 ## Stack technique
 
-| Côté | Technologies |
-|------|-------------|
-| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS, shadcn/ui |
-| État & Formulaires | TanStack Query, React Hook Form, Zod |
-| UI & Utilitaires | Lucide React, date-fns, js-cookie, @dnd-kit/core |
-| Backend | Node.js, Express, Prisma, PostgreSQL, JWT |
-| IA | Google Gemini API (gemini-2.5-flash-lite) |
+| Côté               | Technologies                                              |
+| ------------------ | --------------------------------------------------------- |
+| Frontend           | Next.js 16, React 19, TypeScript, Tailwind CSS, shadcn/ui |
+| État & Formulaires | TanStack Query, React Hook Form, Zod                      |
+| UI & Utilitaires   | Lucide React, date-fns, js-cookie, @dnd-kit/core          |
+| Backend            | Node.js, Express, Prisma, PostgreSQL, JWT                 |
+| IA                 | Google Gemini API (gemini-2.5-flash-lite)                 |
 
 ---
 
@@ -90,12 +90,12 @@ Ouvrir [http://localhost:3000](http://localhost:3000)
 
 ---
 
-## Brancher une API IA (Google Gemini)
+## Brancher une API IA (mistral)
 
 ### Obtenir une clé API
 
-1. Aller sur [Google AI Studio](https://aistudio.google.com)
-2. Se connecter avec un compte Google
+1. Aller sur [Mistral IA studio ](https://https://console.mistral.ai)
+2. Se connecter avec un compte mistral
 3. Cliquer sur **Get API key** → **Create API key**
 4. Copier la clé générée
 
@@ -116,14 +116,15 @@ Navigateur → /api/generate-tasks (route Next.js serveur) → API Gemini → r�
 ```
 
 La route serveur se trouve dans `app/api/generate-tasks/route.ts`. Elle :
+
 1. Reçoit le prompt de l'utilisateur
-2. Envoie une requête à Gemini avec des instructions précises pour retourner du JSON
+2. Envoie une requête à Mistral avec des instructions précises pour retourner du JSON
 3. Parse la réponse et la renvoie au frontend
 
 Pour changer de modèle IA, modifier cette ligne dans `route.ts` :
 
 ```ts
-`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${apiKey}`
+;`https://api.mistral.ai/v1/chat/completions${apiKey}`
 ```
 
 ---
@@ -131,6 +132,7 @@ Pour changer de modèle IA, modifier cette ligne dans `route.ts` :
 ## Fonctionnalités
 
 ### Authentification
+
 - Inscription avec validation du mot de passe (majuscule, chiffre, caractère spécial, 8 caractères min)
 - Connexion avec stockage du token JWT en cookie sécurisé
 - Déconnexion depuis le menu profil
@@ -138,17 +140,20 @@ Pour changer de modèle IA, modifier cette ligne dans `route.ts` :
 - Protection des routes via `proxy.ts` (middleware Next.js)
 
 ### Dashboard
+
 - **Vue liste** : toutes les tâches assignées à l'utilisateur connecté, avec recherche en temps réel
 - **Vue Kanban** : colonnes À faire / En cours / Terminée avec **drag & drop** (souris et tactile)
 - Glisser une tâche d'une colonne à l'autre met à jour le statut en base automatiquement
 
 ### Projets
+
 - Créer un projet avec nom, description et contributeurs
 - Modifier un projet (nom, description, ajout/suppression de membres)
 - Supprimer un projet (OWNER uniquement)
 - Chaque projet affiche une barre de progression et les avatars des membres
 
 ### Tâches (dans un projet)
+
 - Créer une tâche avec titre, description, date d'échéance et assignés
 - Modifier une tâche (titre, description, statut par pastilles colorées, assignés)
 - Supprimer une tâche
@@ -156,11 +161,13 @@ Pour changer de modèle IA, modifier cette ligne dans `route.ts` :
 - Rechercher par titre ou description
 
 ### Commentaires
+
 - Ajouter un commentaire sur une tâche (depuis l'accordéon dans la page projet ou la modal de détail)
 - Supprimer ses propres commentaires (ou tous si ADMIN)
 - Les avatars de l'utilisateur connecté sont mis en évidence (fond abricot clair)
 
 ### Génération de tâches par IA
+
 1. Dans une page projet, cliquer sur le bouton **IA**
 2. Décrire le projet ou les fonctionnalités souhaitées en langage naturel
 3. L'IA génère une liste de tâches structurées (titre + description)
@@ -169,10 +176,11 @@ Pour changer de modèle IA, modifier cette ligne dans `route.ts` :
 6. Générer des tâches supplémentaires depuis la même modale
 
 ### Rôles
-| Rôle | Droits |
-|------|--------|
-| OWNER | Tous les droits, peut supprimer le projet |
-| ADMIN | Peut modifier les tâches et gérer les membres |
+
+| Rôle        | Droits                                               |
+| ----------- | ---------------------------------------------------- |
+| OWNER       | Tous les droits, peut supprimer le projet            |
+| ADMIN       | Peut modifier les tâches et gérer les membres        |
 | CONTRIBUTOR | Peut commenter et supprimer ses propres commentaires |
 
 ---
@@ -210,9 +218,9 @@ lib/
 
 ## Variables d'environnement
 
-| Variable | Fichier | Description |
-|----------|---------|-------------|
+| Variable         | Fichier                        | Description                                |
+| ---------------- | ------------------------------ | ------------------------------------------ |
 | `GEMINI_API_KEY` | `abricot_front_end/.env.local` | Clé API Google Gemini (serveur uniquement) |
-| `DATABASE_URL` | `abricot_back_end/.env` | URL de connexion PostgreSQL |
-| `JWT_SECRET` | `abricot_back_end/.env` | Secret pour signer les tokens JWT |
-| `PORT` | `abricot_back_end/.env` | Port du serveur backend (défaut : 8000) |
+| `DATABASE_URL`   | `abricot_back_end/.env`        | URL de connexion PostgreSQL                |
+| `JWT_SECRET`     | `abricot_back_end/.env`        | Secret pour signer les tokens JWT          |
+| `PORT`           | `abricot_back_end/.env`        | Port du serveur backend (défaut : 8000)    |

@@ -90,7 +90,7 @@ export default function ModalWrapper() {
         >
           ✕
         </button>
-        <div className="max-h-[90vh] overflow-y-auto p-6 md:pt-[79px] md:pb-[79px] md:pl-[73px] md:pr-[73px]">
+        <div className="max-h-[90vh] overflow-y-auto p-6 md:pt-[50px] md:pb-[50px] md:pl-[50px] md:pr-[50px]">
           {contentModal}
         </div>
       </div>

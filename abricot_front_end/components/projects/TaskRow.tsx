@@ -1,5 +1,12 @@
 'use client'
-import { fetchRemoveTask, fetchCreateComment, fetchDeleteComment, fetchProfile, type Projects, type ProjectTask } from '@/lib/api'
+import {
+  fetchRemoveTask,
+  fetchCreateComment,
+  fetchDeleteComment,
+  fetchProfile,
+  type Projects,
+  type ProjectTask,
+} from '@/lib/api'
 import StatusBadge from '@/components/ui/StatusBadge'
 import { Calendar, ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react'
 import { format } from 'date-fns'
@@ -33,7 +40,8 @@ export default function TaskRow({ task, project, userRole }: TaskRowProps) {
   const currentUser = profileData?.data?.user
 
   const { mutate: deleteComment } = useMutation({
-    mutationFn: (commentId: string) => fetchDeleteComment(project.id, task.id, commentId),
+    mutationFn: (commentId: string) =>
+      fetchDeleteComment(project.id, task.id, commentId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['project-tasks', project.id] })
       setOpenCommentMenu(null)
@@ -41,16 +49,17 @@ export default function TaskRow({ task, project, userRole }: TaskRowProps) {
   })
 
   const { mutate: sendComment, isPending: isSending } = useMutation({
-    mutationFn: () => fetchCreateComment(project.id, task.id, { content: commentContent }),
+    mutationFn: () =>
+      fetchCreateComment(project.id, task.id, { content: commentContent }),
     onSuccess: () => {
       setCommentContent('')
       queryClient.invalidateQueries({ queryKey: ['project-tasks', project.id] })
     },
   })
 
+  // Supprime la tâche — accessible à tout membre du projet (canModifyTasks côté backend)
   const { mutate: mutateRemoveProject } = useMutation({
     mutationFn: () => fetchRemoveTask(project.id, task.id),
-    // onSuccess est appelé lorsque la modification echoue
     onSuccess: (data) => {
       setOpenModal(false)
       queryClient.invalidateQueries({ queryKey: ['project-tasks', project.id] })
@@ -65,7 +74,9 @@ export default function TaskRow({ task, project, userRole }: TaskRowProps) {
           <h2 className="font-medium break-words min-w-0">{task.title}</h2>
           <StatusBadge status={task.status} />
         </div>
-        <p className="mb-5 text-sm text-gray-500 break-words">{task.description}</p>
+        <p className="mb-5 text-sm text-gray-500 break-words">
+          {task.description}
+        </p>
         <div className="mb-5 flex items-center gap-2 text-sm text-gray-500">
           Échéance :
           <Calendar size={16} className="text-gray-400" />
@@ -77,7 +88,9 @@ export default function TaskRow({ task, project, userRole }: TaskRowProps) {
           Assigné à :
           {task.assignees.map((assignee) => (
             <div key={assignee.id} className="flex items-center gap-2">
-              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium uppercase ${assignee.user.email === currentUser?.email ? 'bg-[#D3590B]/10 text-gray-900' : 'bg-gray-200 text-gray-600'}`}>
+              <div
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium uppercase ${assignee.user.email === currentUser?.email ? 'bg-[#D3590B]/10 text-gray-900' : 'bg-gray-200 text-gray-600'}`}
+              >
                 {assignee.user.name
                   ? getInitiales(assignee.user.name)
                   : getInitiales(assignee.user.email)}
@@ -101,7 +114,9 @@ export default function TaskRow({ task, project, userRole }: TaskRowProps) {
           <div className="mt-3 flex flex-col gap-3">
             {task.comments.map((comment) => (
               <div key={comment.id} className="flex items-start gap-3">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold uppercase flex-shrink-0 ${comment.author.email === currentUser?.email ? 'bg-[#D3590B]/10 text-gray-900' : 'bg-gray-200 text-gray-600'}`}>
+                <div
+                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold uppercase flex-shrink-0 ${comment.author.email === currentUser?.email ? 'bg-[#D3590B]/10 text-gray-900' : 'bg-gray-200 text-gray-600'}`}
+                >
                   {getInitiales(comment.author.name ?? comment.author.email)}
                 </div>
                 <div className="flex-1 min-w-0 bg-gray-50 rounded-xl px-3 py-2">
@@ -111,13 +126,20 @@ export default function TaskRow({ task, project, userRole }: TaskRowProps) {
                         {comment.author.name ?? comment.author.email}
                       </p>
                       <p className="text-xs text-gray-500 whitespace-nowrap">
-                        {format(new Date(comment.createdAt), 'd MMM, HH:mm', { locale: fr })}
+                        {format(new Date(comment.createdAt), 'd MMM, HH:mm', {
+                          locale: fr,
+                        })}
                       </p>
                     </div>
-                    {(comment.author.email === currentUser?.email || userRole === 'ADMIN') && (
+                    {(comment.author.email === currentUser?.email ||
+                      userRole === 'ADMIN') && (
                       <div className="relative flex-shrink-0">
                         <button
-                          onClick={() => setOpenCommentMenu(openCommentMenu === comment.id ? null : comment.id)}
+                          onClick={() =>
+                            setOpenCommentMenu(
+                              openCommentMenu === comment.id ? null : comment.id
+                            )
+                          }
                           aria-label="Options du commentaire"
                           className="text-gray-600 hover:text-gray-900 text-lg leading-none px-1"
                         >
@@ -136,7 +158,9 @@ export default function TaskRow({ task, project, userRole }: TaskRowProps) {
                       </div>
                     )}
                   </div>
-                  <p className="text-sm text-gray-500 break-words">{comment.content}</p>
+                  <p className="text-sm text-gray-500 break-words">
+                    {comment.content}
+                  </p>
                 </div>
               </div>
             ))}
@@ -144,7 +168,9 @@ export default function TaskRow({ task, project, userRole }: TaskRowProps) {
             {/* Input ajout commentaire */}
             <div className="flex items-start gap-3 mt-1">
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#D3590B] to-[#E8843F] flex items-center justify-center text-xs font-semibold uppercase text-white flex-shrink-0 mt-2">
-                {currentUser ? getInitiales(currentUser.name ?? currentUser.email) : '?'}
+                {currentUser
+                  ? getInitiales(currentUser.name ?? currentUser.email)
+                  : '?'}
               </div>
               <div className="flex-1 flex flex-col gap-2">
                 <textarea
@@ -179,7 +205,8 @@ export default function TaskRow({ task, project, userRole }: TaskRowProps) {
 
         {menuOpen && (
           <div className="absolute right-0 top-0 mt-8 bg-white rounded-xl shadow-lg border p-2 flex flex-col gap-1 min-w-[180px] z-50">
-            {userRole === 'ADMIN' && (
+            {/* Tout membre du projet (admin ou contributeur) peut éditer une tâche */}
+            {(userRole === 'ADMIN' || userRole === 'CONTRIBUTOR') && (
               <button
                 onClick={() => {
                   if (!project) return

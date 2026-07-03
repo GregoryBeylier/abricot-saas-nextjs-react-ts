@@ -44,10 +44,8 @@ function DroppableColumn({
   return (
     <div
       ref={setNodeRef}
-      className={`rounded-xl p-6 w-1/3 min-w-[270px] md:overflow-y-auto md:max-h-[600px] scrollbar-hide transition-colors ${
-        isOver
-          ? 'bg-orange-50 ring-2 ring-[var(--color-abricot)]'
-          : 'bg-white'
+      className={`rounded-xl p-6 w-1/3 min-w-[270px] scrollbar-hide transition-colors ${
+        isOver ? 'bg-orange-50 ring-2 ring-[var(--color-abricot)]' : 'bg-white'
       }`}
     >
       <div className="flex items-center gap-2 mb-8 pl-1 pt-5">
@@ -177,12 +175,16 @@ export default function VueKanban() {
     if (!over) return
 
     const task = tasks.find((t) => t.id === active.id)
-if (!task) return
+    if (!task) return
 
     const newStatus = over.id as 'TODO' | 'IN_PROGRESS' | 'DONE'
     if (task.status === newStatus) return
 
-    updateStatus({ projectId: task.projectId, taskId: task.id, status: newStatus })
+    updateStatus({
+      projectId: task.projectId,
+      taskId: task.id,
+      status: newStatus,
+    })
   }
 
   return (

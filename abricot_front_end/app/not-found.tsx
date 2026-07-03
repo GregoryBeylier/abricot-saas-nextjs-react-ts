@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 
 export default function NotFound() {
+  // Charge anime.js dynamiquement via CDN pour animer le "0" du 404 (léger flottement vertical)
   useEffect(() => {
     const script = document.createElement('script')
     script.src =
@@ -20,6 +21,7 @@ export default function NotFound() {
       })
     }
     document.body.appendChild(script)
+    // Nettoyage : retire le script au démontage du composant
     return () => {
       document.body.removeChild(script)
     }

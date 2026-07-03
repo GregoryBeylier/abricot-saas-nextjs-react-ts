@@ -23,6 +23,7 @@ export default function DashboardPage() {
   const name = data?.data?.user?.name
   const email = data?.data?.user?.email
 
+  // Bascule entre la vue liste et la vue kanban
   const [vue, setVue] = useState('liste')
 
   const { setContentModal, setOpenModal } = useModal()
@@ -62,7 +63,9 @@ export default function DashboardPage() {
             vue === 'kanban' ? 'bg-[#FFE8D9]' : 'bg-white'
           }`}
         >
-          <Image src={iconKanban} alt="" width={20} height={20} />
+          <div className="relative w-[20px] h-[20px]">
+            <Image src={iconKanban} alt="" fill className="object-contain" />
+          </div>
           Kanban
         </button>
       </div>

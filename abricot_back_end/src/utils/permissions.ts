@@ -125,7 +125,7 @@ export const canEditTask = async (
   userId: string,
   projectId: string
 ): Promise<boolean> => {
-  return await isProjectAdmin(userId, projectId)
+  return await hasProjectAccess(userId, projectId)
 }
 
 /**

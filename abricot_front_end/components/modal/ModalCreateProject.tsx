@@ -36,7 +36,7 @@ export default function ModalCreateProject() {
   // useMutation gère l'envoi de la modification des informations de l'utilisateur
   const { mutate: mutateCreateProject } = useMutation({
     mutationFn: fetchCreateProject,
-    // onSuccess est appelé lorsque la modification echoue
+    // onSuccess est appelé lorsque la requête aboutit (succès OU échec métier — on vérifie data.success)
     onSuccess: (data) => {
       if (data.success === false) {
         setErreur(data.message)
@@ -73,6 +73,7 @@ export default function ModalCreateProject() {
     enabled: dropdownOpen,
   })
 
+  // Résultats de recherche, en excluant l'utilisateur connecté et ceux déjà sélectionnés
   const searchResults = (data?.data?.users ?? []).filter(
     (u) =>
       u.id !== currentUserId &&
@@ -82,6 +83,7 @@ export default function ModalCreateProject() {
   const onSubmit = (data: Input) => {
     mutateCreateProject(data)
   }
+
   return (
     <>
       <h1 className="font-semibold text-xl mb-8">Créer un projet</h1>

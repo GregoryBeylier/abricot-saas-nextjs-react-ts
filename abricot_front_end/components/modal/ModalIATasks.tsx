@@ -30,16 +30,19 @@ export default function ModalIATasks({ project, tasks: initialTasks }: Props) {
   const { setOpenModal } = useModal()
   const queryClient = useQueryClient()
 
+  // Retire une tâche générée de la liste locale (pas encore créée en base)
   const handleDelete = (index: number) => {
     setTasks(tasks.filter((_, i) => i !== index))
   }
 
+  // Passe une tâche en mode édition et pré-remplit les champs
   const handleEditStart = (index: number) => {
     setEditingIndex(index)
     setEditTitle(tasks[index].title)
     setEditDescription(tasks[index].description)
   }
 
+  // Valide les modifications locales d'une tâche générée
   const handleEditSave = (index: number) => {
     const updated = [...tasks]
     updated[index] = { title: editTitle, description: editDescription }
@@ -47,6 +50,7 @@ export default function ModalIATasks({ project, tasks: initialTasks }: Props) {
     setEditingIndex(null)
   }
 
+  // Génère des tâches supplémentaires à partir d'un nouveau prompt, ajoutées à la liste existante
   const handleGenerateMore = async () => {
     if (!prompt.trim()) return
     setLoadingMore(true)
@@ -73,6 +77,7 @@ export default function ModalIATasks({ project, tasks: initialTasks }: Props) {
     }
   }
 
+  // Crée définitivement toutes les tâches générées dans le projet
   const handleAddAll = async () => {
     if (tasks.length === 0) return
     setLoading(true)

@@ -60,7 +60,7 @@ export default function ModalEditTask({
 
   const { mutate: mutateUpdateProject } = useMutation({
     mutationFn: (data: Input) => fetchUpdateTask(project.id, task.id, data),
-    // onSuccess est appelé lorsque la modification echoue
+    // onSuccess est appelé lorsque la requête aboutit (succès OU échec métier — on vérifie data.success)
     onSuccess: (data) => {
       if (data.success === false) {
         setErreur(data.message)
@@ -69,6 +69,8 @@ export default function ModalEditTask({
         queryClient.invalidateQueries({
           queryKey: ['project-tasks', project.id],
         })
+        // Rafraîchit aussi le cache du Dashboard (VueListe/VueKanban)
+        queryClient.invalidateQueries({ queryKey: ['tasks'] })
       }
     },
     onError: () => setErreur('Une erreur est survenue, veuillez réessayer'),
@@ -176,10 +178,16 @@ export default function ModalEditTask({
                 {allMembers
                   .filter(
                     (member) =>
-                      !selectedUsers.find((u) => u.user.id === member.user.id) &&
+                      !selectedUsers.find(
+                        (u) => u.user.id === member.user.id
+                      ) &&
                       (query.length === 0 ||
-                        member.user.name?.toLowerCase().includes(query.toLowerCase()) ||
-                        member.user.email.toLowerCase().includes(query.toLowerCase()))
+                        member.user.name
+                          ?.toLowerCase()
+                          .includes(query.toLowerCase()) ||
+                        member.user.email
+                          .toLowerCase()
+                          .includes(query.toLowerCase()))
                   )
                   .map((member) => (
                     <div
@@ -190,12 +198,16 @@ export default function ModalEditTask({
                       className="flex items-center gap-3 py-2 px-3 cursor-pointer hover:bg-gray-50"
                       onBlur={(e) => {
                         const related = e.relatedTarget as HTMLElement | null
-                        if (related?.getAttribute('role') !== 'option') setDropdownOpen(false)
+                        if (related?.getAttribute('role') !== 'option')
+                          setDropdownOpen(false)
                       }}
                       onMouseDown={() => {
                         const newSelected = [...selectedUsers, member]
                         setSelectedUsers(newSelected)
-                        setValue('assigneeIds', newSelected.map((u) => u.user.id))
+                        setValue(
+                          'assigneeIds',
+                          newSelected.map((u) => u.user.id)
+                        )
                         setQuery('')
                         setErreur('')
                         setDropdownOpen(false)
@@ -205,7 +217,10 @@ export default function ModalEditTask({
                           e.preventDefault()
                           const newSelected = [...selectedUsers, member]
                           setSelectedUsers(newSelected)
-                          setValue('assigneeIds', newSelected.map((u) => u.user.id))
+                          setValue(
+                            'assigneeIds',
+                            newSelected.map((u) => u.user.id)
+                          )
                           setQuery('')
                           setErreur('')
                           setDropdownOpen(false)
@@ -215,7 +230,9 @@ export default function ModalEditTask({
                       <div className="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-medium uppercase flex-shrink-0">
                         {getInitiales(member.user.name ?? member.user.email)}
                       </div>
-                      <span className="text-sm">{member.user.name ?? member.user.email}</span>
+                      <span className="text-sm">
+                        {member.user.name ?? member.user.email}
+                      </span>
                     </div>
                   ))}
               </div>
@@ -225,7 +242,10 @@ export default function ModalEditTask({
           {selectedUsers.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {selectedUsers.map((user) => (
-                <div key={user.id} className="flex items-center gap-2 bg-gray-100 rounded-full pl-1 pr-3 py-1">
+                <div
+                  key={user.id}
+                  className="flex items-center gap-2 bg-gray-100 rounded-full pl-1 pr-3 py-1"
+                >
                   <div className="w-6 h-6 rounded-full bg-[#D3590B]/10 flex items-center justify-center text-xs font-medium uppercase shrink-0">
                     {getInitiales(user.user.name ?? user.user.email)}
                   </div>
@@ -236,9 +256,14 @@ export default function ModalEditTask({
                     type="button"
                     aria-label={`Retirer ${user.user.name ?? user.user.email}`}
                     onClick={() => {
-                      const newSelected = selectedUsers.filter((u) => u.user.id !== user.user.id)
+                      const newSelected = selectedUsers.filter(
+                        (u) => u.user.id !== user.user.id
+                      )
                       setSelectedUsers(newSelected)
-                      setValue('assigneeIds', newSelected.map((u) => u.user.id))
+                      setValue(
+                        'assigneeIds',
+                        newSelected.map((u) => u.user.id)
+                      )
                     }}
                     className="text-gray-600 hover:text-gray-900 text-xs ml-1"
                   >
@@ -252,15 +277,38 @@ export default function ModalEditTask({
 
         {/* Groupe de boutons statut — role="group" pour associer le label aux boutons */}
         <div className="flex flex-col gap-3">
-          <span id="edit-task-status-label" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+          <span
+            id="edit-task-status-label"
+            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+          >
             Statut :
           </span>
-          <div role="group" aria-labelledby="edit-task-status-label" className="flex items-center gap-3">
+          <div
+            role="group"
+            aria-labelledby="edit-task-status-label"
+            className="flex items-center gap-3"
+          >
+            {/* Statuts possibles avec leur style actif/inactif */}
             {(
               [
-                { value: 'TODO', label: 'À faire', active: 'bg-red-100 text-red-700', inactive: 'bg-gray-100 text-gray-600' },
-                { value: 'IN_PROGRESS', label: 'En cours', active: 'bg-orange-100 text-orange-700', inactive: 'bg-gray-100 text-gray-600' },
-                { value: 'DONE', label: 'Terminée', active: 'bg-green-100 text-green-700', inactive: 'bg-gray-100 text-gray-600' },
+                {
+                  value: 'TODO',
+                  label: 'À faire',
+                  active: 'bg-red-100 text-red-700',
+                  inactive: 'bg-gray-100 text-gray-600',
+                },
+                {
+                  value: 'IN_PROGRESS',
+                  label: 'En cours',
+                  active: 'bg-orange-100 text-orange-700',
+                  inactive: 'bg-gray-100 text-gray-600',
+                },
+                {
+                  value: 'DONE',
+                  label: 'Terminée',
+                  active: 'bg-green-100 text-green-700',
+                  inactive: 'bg-gray-100 text-gray-600',
+                },
               ] as const
             ).map((s) => (
               <button
